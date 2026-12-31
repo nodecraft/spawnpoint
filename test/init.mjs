@@ -85,10 +85,16 @@ describe('spawnpoint setup', () => {
 		const app = new spawnpoint({ cwd: __dirname, configFile: '/config/app.json' });
 		app.setup(resolve);
 	}));
-	it('Basic startup with plugins', () => new Promise((resolve) => {
+	it('makes plugin codes available to the app after startup', async () => {
 		const app = new spawnpoint({ cwd: __dirname, configFile: 'config/loadPlugins' });
-		app.setup(resolve);
-	}));
+		await new Promise((resolve, reject) => {
+			app.setup(err => (err ? reject(err) : resolve()));
+		});
+		const failure = app.failCode('testB.generic_error');
+		expect(failure.code).toBe('testB.generic_error');
+		expect(failure.message).toBe('Test plugin error');
+		expect(app.config.testB.inlineDefault).toBe(true);
+	});
 
 	it('Throws when setup is run more than once', () => new Promise((resolve) => {
 		const app = new spawnpoint({ cwd: __dirname });
